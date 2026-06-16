@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sistema de Gestión MP 2026 — HHHA</title>
+<meta name="description" content="Sistema de Gestión de Mantención Preventiva y Correctiva de Equipos Médicos Críticos — Hospital Hernán Henríquez Aravena.">
+<link rel="stylesheet" href="styles.css">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⚕️</text></svg>">
+</head>
+<body>
+
+  <!-- Barra superior (solo móvil) -->
+  <div class="topbar">
+    <button class="btn sm nav-toggle" id="navToggle" aria-label="Menú">☰</button>
+    <strong>Sistema MP 2026</strong>
+  </div>
+
+  <div class="app">
+    <!-- ===================== NAV ===================== -->
+    <aside class="nav">
+      <div class="brand">
+        <div class="logo">⚕️</div>
+        <div>
+          <b>Sistema MP 2026</b>
+          <span>Equipamiento Clínico · HHHA</span>
+        </div>
+      </div>
+      <nav class="menu" id="menu">
+        <a href="#/dashboard"   data-route="dashboard"><span class="ic">📊</span> Tablero</a>
+        <a href="#/equipos"     data-route="equipos"><span class="ic">🩺</span> Equipos <span class="badge" id="b-eq">0</span></a>
+        <a href="#/carta"       data-route="carta"><span class="ic">🗓️</span> Carta MP</a>
+        <a href="#/correctivos" data-route="correctivos"><span class="ic">🔧</span> Correctivos <span class="badge" id="b-ot">0</span></a>
+        <a href="#/bajas"       data-route="bajas"><span class="ic">📉</span> Bajas <span class="badge" id="b-bj">0</span></a>
+        <a href="#/catalogos"   data-route="catalogos"><span class="ic">📚</span> Catálogos</a>
+      </nav>
+      <div class="nav-foot">
+        Datos: Programación MP 2026<br>966 equipos médicos críticos
+        <button id="btnExport">⬇️ Respaldar datos (JSON)</button>
+        <button id="btnImport">⬆️ Restaurar respaldo</button>
+        <input type="file" id="fileImport" accept="application/json" hidden>
+      </div>
+    </aside>
+
+    <!-- ===================== MAIN ===================== -->
+    <main id="app"><!-- render dinámico --></main>
+  </div>
+
+  <div id="modalRoot"></div>
+  <div class="toast" id="toast"></div>
+
+  <!-- Datos (semilla, exportados del Excel) -->
+  <script src="assets/data.js"></script>
+  <!-- Aplicación -->
+  <script src="app.js"></script>
+</body>
+</html>
