@@ -1,0 +1,772 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="Especificación del Módulo de Mantención Correctiva — Sistema de Gestión MP 2026, HHHA. Proceso, formularios, mapeo con la carta y navegación.">
+<meta name="author" content="Equipamiento Clínico HHHA">
+<title>Módulo de Mantención Correctiva — Sistema de Gestión MP 2026 (HHHA)</title>
+<style>
+  :root {
+    --primary:        #0e7490;
+    --primary-dark:   #0c5d74;
+    --primary-light:  #e0f2fe;
+    --ink:            #0f172a;
+    --ink-soft:       #334155;
+    --muted:          #64748b;
+    --line:           #e2e8f0;
+    --bg:             #f1f5f9;
+    --card:           #ffffff;
+    --code-bg:        #0f172a;
+
+    /* Rutas */
+    --route-a:        #b45309; --route-a-bg:#fef3c7;
+    --route-b:        #1d4ed8; --route-b-bg:#dbeafe;
+    --route-c:        #6d28d9; --route-c-bg:#ede9fe;
+    --route-d:        #b91c1c; --route-d-bg:#fee2e2;
+
+    --ok:             #047857; --ok-bg:#d1fae5;
+    --warn:           #b45309; --warn-bg:#fef3c7;
+
+    --radius:         14px;
+    --shadow:         0 1px 2px rgba(15,23,42,.04), 0 8px 24px -12px rgba(15,23,42,.18);
+    --maxw:           1180px;
+  }
+
+  * { box-sizing: border-box; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    color: var(--ink);
+    background: var(--bg);
+    line-height: 1.65;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  /* ---------- Cabecera ---------- */
+  header.hero {
+    background: linear-gradient(135deg, var(--primary-dark) 0%, var(--primary) 55%, #0891b2 100%);
+    color: #fff;
+    padding: 56px 24px 64px;
+    position: relative;
+    overflow: hidden;
+  }
+  header.hero::after {
+    content: "";
+    position: absolute; inset: 0;
+    background:
+      radial-gradient(circle at 85% -10%, rgba(255,255,255,.16), transparent 42%),
+      radial-gradient(circle at 5% 120%, rgba(255,255,255,.10), transparent 38%);
+    pointer-events: none;
+  }
+  .hero-inner { max-width: var(--maxw); margin: 0 auto; position: relative; z-index: 1; }
+  .eyebrow {
+    display: inline-flex; align-items: center; gap: 8px;
+    background: rgba(255,255,255,.15);
+    border: 1px solid rgba(255,255,255,.25);
+    padding: 6px 14px; border-radius: 999px;
+    font-size: .82rem; font-weight: 600; letter-spacing: .04em; text-transform: uppercase;
+    backdrop-filter: blur(6px);
+  }
+  header.hero h1 {
+    margin: 18px 0 8px;
+    font-size: clamp(1.8rem, 4vw, 2.9rem);
+    line-height: 1.1; font-weight: 800; letter-spacing: -.02em;
+  }
+  header.hero .sub { font-size: clamp(1rem,2vw,1.25rem); font-weight: 500; opacity: .92; margin: 0 0 22px; }
+  header.hero p.lede { max-width: 760px; opacity: .9; margin: 0; font-size: 1.02rem; }
+  .hero-meta {
+    margin-top: 26px; display: flex; flex-wrap: wrap; gap: 10px;
+  }
+  .chip {
+    background: rgba(255,255,255,.12); border: 1px solid rgba(255,255,255,.22);
+    padding: 8px 14px; border-radius: 10px; font-size: .85rem; font-weight: 500;
+    display:inline-flex; gap:7px; align-items:center;
+  }
+  .chip b { font-weight: 700; }
+
+  /* ---------- Layout ---------- */
+  .layout {
+    max-width: var(--maxw);
+    margin: -36px auto 0;
+    padding: 0 24px 80px;
+    display: grid;
+    grid-template-columns: 250px 1fr;
+    gap: 32px;
+    align-items: start;
+  }
+
+  /* ---------- Navegación lateral ---------- */
+  nav.toc {
+    position: sticky; top: 20px;
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    padding: 18px 16px;
+    max-height: calc(100vh - 40px);
+    overflow-y: auto;
+  }
+  nav.toc h2 {
+    font-size: .72rem; text-transform: uppercase; letter-spacing: .09em;
+    color: var(--muted); margin: 4px 8px 12px; font-weight: 700;
+  }
+  nav.toc ol { list-style: none; margin: 0; padding: 0; counter-reset: toc; }
+  nav.toc li { margin: 1px 0; }
+  nav.toc a {
+    display: flex; gap: 10px; align-items: baseline;
+    padding: 8px 10px; border-radius: 9px;
+    color: var(--ink-soft); text-decoration: none; font-size: .9rem; font-weight: 500;
+    transition: background .15s, color .15s;
+  }
+  nav.toc a .num {
+    flex: 0 0 auto; font-variant-numeric: tabular-nums;
+    color: var(--primary); font-weight: 700; font-size: .82rem; min-width: 16px;
+  }
+  nav.toc a:hover { background: var(--primary-light); color: var(--primary-dark); }
+  nav.toc a.active { background: var(--primary); color: #fff; }
+  nav.toc a.active .num { color: #fff; }
+
+  .print-btn {
+    width: 100%; margin-top: 14px;
+    background: var(--primary); color: #fff; border: 0;
+    padding: 11px; border-radius: 10px; font-size: .9rem; font-weight: 600;
+    cursor: pointer; display: flex; gap: 8px; justify-content: center; align-items: center;
+    transition: background .15s;
+  }
+  .print-btn:hover { background: var(--primary-dark); }
+
+  /* ---------- Contenido ---------- */
+  main { min-width: 0; }
+  section.card {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    padding: 32px clamp(20px, 4vw, 40px);
+    margin-bottom: 26px;
+    scroll-margin-top: 20px;
+  }
+  section.card > h2:first-child { margin-top: 0; }
+
+  h2.section-title {
+    font-size: clamp(1.35rem,2.6vw,1.7rem);
+    font-weight: 800; letter-spacing: -.01em; line-height: 1.2;
+    margin: 0 0 6px; color: var(--ink);
+    display: flex; align-items: baseline; gap: 12px;
+  }
+  h2.section-title .sn {
+    color: var(--primary); font-size: .85em; font-weight: 800;
+    background: var(--primary-light); padding: 2px 12px; border-radius: 8px;
+    flex: 0 0 auto;
+  }
+  h3 {
+    font-size: 1.12rem; font-weight: 700; color: var(--ink);
+    margin: 30px 0 10px; padding-bottom: 6px; border-bottom: 2px solid var(--line);
+  }
+  h4 { font-size: 1rem; font-weight: 700; color: var(--ink-soft); margin: 22px 0 8px; }
+  p { margin: 0 0 14px; color: var(--ink-soft); }
+  a { color: var(--primary); }
+  strong { color: var(--ink); }
+  hr { border: 0; border-top: 1px solid var(--line); margin: 26px 0; }
+
+  /* Definiciones / callouts */
+  .meta-line { color: var(--muted); font-size: .92rem; }
+
+  .callout {
+    border-left: 4px solid var(--primary);
+    background: var(--primary-light);
+    padding: 14px 18px; border-radius: 0 10px 10px 0; margin: 18px 0;
+  }
+  .callout.warn { border-left-color: var(--warn); background: var(--warn-bg); }
+  .callout.warn strong { color: #7c4a02; }
+  .callout p:last-child { margin-bottom: 0; }
+  .callout .tag {
+    display: inline-block; font-size: .7rem; font-weight: 800; letter-spacing: .06em;
+    text-transform: uppercase; color: var(--primary-dark); margin-bottom: 4px;
+  }
+  .callout.warn .tag { color: #7c4a02; }
+
+  /* ---------- Pasos del tronco ---------- */
+  ol.steps { counter-reset: step; list-style: none; padding: 0; margin: 16px 0; }
+  ol.steps > li {
+    position: relative; padding: 4px 0 16px 48px; margin: 0;
+    border-left: 2px solid var(--line); margin-left: 16px;
+  }
+  ol.steps > li:last-child { border-left-color: transparent; padding-bottom: 0; }
+  ol.steps > li::before {
+    counter-increment: step; content: counter(step);
+    position: absolute; left: -16px; top: 0;
+    width: 30px; height: 30px; border-radius: 50%;
+    background: var(--primary); color: #fff;
+    display: grid; place-items: center; font-weight: 700; font-size: .85rem;
+    box-shadow: 0 0 0 4px var(--card);
+  }
+  ul.clean { list-style: none; padding: 0; margin: 10px 0; }
+  ul.clean > li { padding: 4px 0 4px 26px; position: relative; color: var(--ink-soft); }
+  ul.clean > li::before {
+    content: ""; position: absolute; left: 6px; top: 13px;
+    width: 7px; height: 7px; border-radius: 50%; background: var(--primary);
+  }
+  .yes-no { display:inline-block; font-weight:700; }
+  .yes-no.yes { color: var(--ok); }
+  .yes-no.no { color: var(--route-d); }
+
+  /* ---------- Rutas (tarjetas) ---------- */
+  .routes { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px,1fr)); gap: 16px; margin: 20px 0; }
+  .route {
+    border: 1px solid var(--line); border-radius: 12px; padding: 18px;
+    background: var(--card); border-top: 4px solid var(--rc, var(--primary));
+  }
+  .route .badge {
+    display: inline-flex; width: 30px; height: 30px; border-radius: 8px;
+    align-items: center; justify-content: center; font-weight: 800; font-size: 1rem;
+    color: var(--rc); background: var(--rcbg); margin-bottom: 8px;
+  }
+  .route h4 { margin: 0 0 6px; color: var(--ink); }
+  .route p { font-size: .9rem; margin: 0; color: var(--muted); }
+  .route.ra { --rc: var(--route-a); --rcbg: var(--route-a-bg); }
+  .route.rb { --rc: var(--route-b); --rcbg: var(--route-b-bg); }
+  .route.rc { --rc: var(--route-c); --rcbg: var(--route-c-bg); }
+  .route.rd { --rc: var(--route-d); --rcbg: var(--route-d-bg); }
+
+  /* ---------- Tablas ---------- */
+  .table-wrap { overflow-x: auto; margin: 16px 0; border: 1px solid var(--line); border-radius: 12px; }
+  table { border-collapse: collapse; width: 100%; font-size: .92rem; min-width: 480px; }
+  thead th {
+    background: var(--primary); color: #fff; text-align: left; font-weight: 600;
+    padding: 12px 14px; white-space: nowrap; position: sticky; top: 0;
+  }
+  tbody td { padding: 11px 14px; border-top: 1px solid var(--line); vertical-align: top; color: var(--ink-soft); }
+  tbody tr:nth-child(even) { background: #f8fafc; }
+  tbody tr:hover { background: var(--primary-light); }
+  td.field { font-weight: 600; color: var(--ink); white-space: nowrap; }
+
+  /* etiquetas de tipo / obligatoriedad */
+  .pill {
+    display: inline-block; padding: 2px 9px; border-radius: 999px;
+    font-size: .76rem; font-weight: 600; line-height: 1.5; white-space: nowrap;
+  }
+  .pill.type { background: #eef2ff; color: #4338ca; border: 1px solid #c7d2fe; }
+  .pill.ob   { background: var(--route-d-bg); color: var(--route-d); border: 1px solid #fecaca; }
+  .pill.op   { background: #f1f5f9; color: var(--muted); border: 1px solid var(--line); }
+  .pill.cond { background: var(--warn-bg); color: var(--warn); border: 1px solid #fde68a; }
+  .cond-note { color: var(--warn); font-weight: 600; }
+
+  /* ---------- Bloques de código / árboles ---------- */
+  pre.code {
+    background: var(--code-bg); color: #e2e8f0; border-radius: 12px;
+    padding: 18px 20px; overflow-x: auto; font-size: .86rem; line-height: 1.55;
+    font-family: "SF Mono", "JetBrains Mono", Menlo, Consolas, monospace; margin: 16px 0;
+    border: 1px solid #1e293b;
+  }
+  pre.tree { background: #f8fafc; color: var(--ink-soft); border: 1px solid var(--line); }
+
+  /* ---------- Mermaid ---------- */
+  .diagram {
+    border: 1px solid var(--line); border-radius: 12px; background: #fff;
+    padding: 18px; overflow-x: auto; margin: 16px 0; text-align: center;
+  }
+  .mermaid { font-size: 14px; }
+  .diagram-note { font-size: .85rem; color: var(--muted); text-align: center; margin-top: 8px; }
+  .diagram-fallback { display:none; }
+
+  /* ---------- Mapa / legend ---------- */
+  .legend { display:flex; flex-wrap:wrap; gap:14px; margin: 14px 0 4px; }
+  .legend span { display:inline-flex; align-items:center; gap:7px; font-size:.86rem; color: var(--ink-soft); }
+  .swatch { width:14px; height:14px; border-radius:4px; display:inline-block; }
+  code.inline {
+    background: #f1f5f9; border: 1px solid var(--line); border-radius: 6px;
+    padding: 1px 7px; font-size: .85em; font-family: "SF Mono", Menlo, Consolas, monospace;
+    color: var(--primary-dark); font-weight: 600;
+  }
+
+  /* ---------- Pie ---------- */
+  footer {
+    max-width: var(--maxw); margin: 0 auto; padding: 28px 24px 60px;
+    color: var(--muted); font-size: .88rem; text-align: center;
+  }
+  footer .rule { height:1px; background: var(--line); margin-bottom: 22px; }
+
+  /* ---------- Responsive ---------- */
+  @media (max-width: 900px) {
+    .layout { grid-template-columns: 1fr; }
+    nav.toc { position: relative; top: 0; max-height: none; order: -1; }
+    nav.toc ol { columns: 2; column-gap: 8px; }
+  }
+  @media (max-width: 560px) {
+    header.hero { padding: 40px 18px 52px; }
+    section.card { padding: 24px 18px; }
+    nav.toc ol { columns: 1; }
+  }
+
+  /* ---------- Impresión ---------- */
+  @media print {
+    body { background: #fff; }
+    header.hero { background: var(--primary-dark) !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; padding: 28px; }
+    .layout { display: block; margin: 0; padding: 0; }
+    nav.toc, .print-btn { display: none !important; }
+    section.card { box-shadow: none; border: 1px solid #ccc; break-inside: avoid; page-break-inside: avoid; }
+    thead th { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    a { color: var(--ink); }
+  }
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="hero-inner">
+    <span class="eyebrow">⚕ Sistema de Gestión MP 2026 · HHHA</span>
+    <h1>Especificación del Módulo de Mantención Correctiva</h1>
+    <p class="sub">Equipos Clínicos — proceso, formularios, mapeo con la carta y navegación</p>
+    <p class="lede">Documento consolidado. Reúne el proceso, los datos a registrar, la estructura de formularios, el mapeo con la carta (Excel) y la navegación entre pantallas del módulo de Mantención Correctiva de Equipos Clínicos.</p>
+    <div class="hero-meta">
+      <span class="chip">📋 Levantado con <b>Cristián Beltrán</b> (Equipamiento Clínico)</span>
+      <span class="chip">🔁 4 rutas de derivación</span>
+      <span class="chip">📁 Expediente por folio SIGEM</span>
+    </div>
+  </div>
+</header>
+
+<div class="layout">
+
+  <!-- ===================== NAV ===================== -->
+  <nav class="toc" aria-label="Índice del documento">
+    <h2>Contenido</h2>
+    <ol>
+      <li><a href="#s1"><span class="num">1</span> Resumen del proceso</a></li>
+      <li><a href="#s2"><span class="num">2</span> Diagrama del proceso</a></li>
+      <li><a href="#s3"><span class="num">3</span> Datos y formularios</a></li>
+      <li><a href="#s4"><span class="num">4</span> Mapeo App ↔ Carta</a></li>
+      <li><a href="#s5"><span class="num">5</span> Campos heredables</a></li>
+      <li><a href="#s6"><span class="num">6</span> Navegación entre pantallas</a></li>
+      <li><a href="#s7"><span class="num">7</span> Responsables</a></li>
+    </ol>
+    <button class="print-btn" onclick="window.print()">🖨 Imprimir / PDF</button>
+  </nav>
+
+  <!-- ===================== MAIN ===================== -->
+  <main>
+
+    <!-- ===== 1. RESUMEN ===== -->
+    <section class="card" id="s1">
+      <h2 class="section-title"><span class="sn">1</span> Resumen del proceso</h2>
+
+      <p><strong>Propósito:</strong> restaurar la operatividad de un equipo clínico que falló, dejando constancia oficial.</p>
+
+      <div class="callout">
+        <span class="tag">Inicio → Fin</span>
+        <p><strong>Inicio:</strong> el equipo falla y el servicio clínico genera la Orden de Trabajo (OT) en SIGEM.</p>
+        <p><strong>Fin:</strong> el equipo queda reparado y se devuelve operativo al servicio clínico (o se da de baja).</p>
+      </div>
+
+      <h3>Tronco común</h3>
+      <ol class="steps">
+        <li>El equipo falla → el servicio clínico genera la <strong>OT en SIGEM</strong> (folio).</li>
+        <li>El <strong>Jefe de Equipamiento Clínico</strong> asigna la OT a un ingeniero interno.</li>
+        <li>El ingeniero <strong>intenta reparar en terreno</strong> (primer intento siempre).</li>
+        <li>¿Se solucionó?
+          <ul class="clean">
+            <li><span class="yes-no yes">Sí</span> → escribe la tarea en SIGEM y cierra la solicitud. Fin.</li>
+            <li><span class="yes-no no">No</span> → evalúa y deriva a una de cuatro rutas.</li>
+          </ul>
+        </li>
+      </ol>
+
+      <h3>Las cuatro rutas</h3>
+      <div class="routes">
+        <div class="route ra">
+          <span class="badge">A</span>
+          <h4>Repuestos</h4>
+          <p>Equipo No Operativo → línea de compra → espera repuesto → repara → cierra.</p>
+        </div>
+        <div class="route rb">
+          <span class="badge">B</span>
+          <h4>Visita técnica</h4>
+          <p>Equipo No Operativo → línea de compra → coordina visita → ingeniero externo revisa → entrega reporte de servicio → ¿reparó? (si no, cotiza repuesto y vuelve a coordinar visita — bucle).</p>
+        </div>
+        <div class="route rc">
+          <span class="badge">C</span>
+          <h4>Servicio técnico</h4>
+          <p>Genera hoja de envío (estado → «Servicio Técnico») → línea de compra → reparan o no, entregan reporte → retorna → ¿operativo? (si no, reevalúa: repuestos / visita / reenvío / baja).</p>
+        </div>
+        <div class="route rd">
+          <span class="badge">D</span>
+          <h4>Baja</h4>
+          <p>Cuando el equipo no tiene reparación: se genera documento de baja.</p>
+        </div>
+      </div>
+
+      <h3>Línea de compra <span style="font-weight:500;color:var(--muted);font-size:.9rem">(compartida por A, B y C)</span></h3>
+      <p>Cotización → ¿Trato Directo (genera Informe Técnico con folio) o Compra Ágil (sin informe)? → <strong>Leslie tramita</strong> la OC → <strong>Finanzas emite</strong> la OC (registra N°) → el responsable interno <strong>envía la OC al proveedor</strong>.</p>
+
+      <h3>Reglas transversales</h3>
+      <ul class="clean">
+        <li>Todo el expediente se agrupa por <strong>un folio SIGEM (la OT)</strong>; todos los documentos cuelgan de ella.</li>
+        <li><strong>Solo el ingeniero interno asignado</strong> escribe la tarea en SIGEM y cierra la solicitud (nunca el externo).</li>
+        <li>El <strong>Reporte de Servicio</strong> se entrega en <strong>toda visita y servicio técnico</strong> (repare o no); <strong>Cristián Beltrán</strong> lo archiva en la carpeta física del equipo.</li>
+      </ul>
+    </section>
+
+    <!-- ===== 2. DIAGRAMA ===== -->
+    <section class="card" id="s2">
+      <h2 class="section-title"><span class="sn">2</span> Diagrama del proceso</h2>
+      <p class="meta-line">Flujo completo: del fallo del equipo al cierre de la OT, con las cuatro rutas y la línea de compra compartida.</p>
+
+      <div class="diagram">
+        <pre class="mermaid">
+flowchart TD
+    A([Equipo falla en servicio]) --> B[Servicio clínico genera OT en SIGEM]
+    B --> C[Jefe asigna OT a ingeniero interno<br/>fecha, folio, técnico]
+    C --> D[Ingeniero intenta reparar en terreno]
+    D --> E{¿Se solucionó?}
+
+    E -->|Sí| CIERRE[Escribe tarea en SIGEM y cierra solicitud]
+    E -->|No| RUTA{¿Qué ruta requiere?}
+
+    RUTA -->|Repuestos| RA1
+    RUTA -->|Visita técnica| RB1
+    RUTA -->|Servicio técnico| RC1
+    RUTA -->|Baja| BAJA([Dar de baja el equipo])
+
+    subgraph LC [Línea de compra compartida]
+        LC1[Solicita cotización] --> LC2{¿Tipo de compra?}
+        LC2 -->|Trato Directo| LC3[Genera Informe Técnico con folio]
+        LC2 -->|Compra Ágil| LC4[Sin informe]
+        LC3 --> LC5[Leslie tramita la OC]
+        LC4 --> LC5
+        LC5 --> LC6[Finanzas emite la OC y registra N°]
+        LC6 --> LC7[Responsable interno envía OC al proveedor]
+    end
+
+    RA1[Equipo No Operativo] --> RA2[Línea de compra]
+    RA2 --> RA3[Espera llegada del repuesto]
+    RA3 --> RA4[Ingeniero repara el equipo]
+    RA4 --> CIERRE
+
+    RB1[Equipo No Operativo] --> RB2[Línea de compra]
+    RB2 --> RB3[Coordina fecha de visita]
+    RB3 --> RB4[Ingeniero externo revisa el equipo]
+    RB4 --> RB5[Entrega Reporte de Servicio<br/>Cristián Beltrán archiva en carpeta física]
+    RB5 --> RB6{¿Reparó?}
+    RB6 -->|Sí| CIERRE
+    RB6 -->|No, necesita repuestos| RB7[Ing. interno cotiza repuesto<br/>línea de compra → llega repuesto]
+    RB7 -->|↻ vuelve a coordinar visita| RB3
+
+    RC1[Genera Hoja de Envío<br/>folio, responsable, fecha] --> RC2[Estado: Servicio Técnico<br/>equipo sale del hospital]
+    RC2 --> RC3[Línea de compra]
+    RC3 --> RC4[Reparan o no, entregan Reporte de Servicio<br/>Cristián Beltrán archiva en carpeta física]
+    RC4 --> RC5[Equipo retorna<br/>registra fecha y folio guía de despacho]
+    RC5 --> RC6{¿Operativo?}
+    RC6 -->|Sí| CIERRE
+    RC6 -->|No Operativo| RC7{Reevalúa la ruta}
+    RC7 -->|Repuestos / Visita / Reenvío| RUTA
+    RC7 -->|Dar de baja| BAJA
+
+    CIERRE --> FIN([Equipo operativo devuelto al servicio clínico])
+        </pre>
+        <p class="diagram-note">Si el diagrama no se visualiza, requiere conexión para cargar Mermaid.js. Consulta el código fuente abajo.</p>
+      </div>
+
+      <details class="diagram-fallback-wrap">
+        <summary style="cursor:pointer;font-weight:600;color:var(--primary);margin-top:8px">Ver código Mermaid del diagrama</summary>
+        <pre class="code"><code>flowchart TD
+    A([Equipo falla en servicio]) --&gt; B[Servicio clínico genera OT en SIGEM]
+    B --&gt; C[Jefe asigna OT a ingeniero interno]
+    C --&gt; D[Ingeniero intenta reparar en terreno]
+    D --&gt; E{¿Se solucionó?}
+    E --&gt;|Sí| CIERRE[Escribe tarea en SIGEM y cierra]
+    E --&gt;|No| RUTA{¿Qué ruta requiere?}
+    RUTA --&gt;|Repuestos / Visita / Servicio técnico / Baja| ...</code></pre>
+      </details>
+    </section>
+
+    <!-- ===== 3. DATOS Y FORMULARIOS ===== -->
+    <section class="card" id="s3">
+      <h2 class="section-title"><span class="sn">3</span> Datos a registrar y campos de formulario</h2>
+      <p class="meta-line"><strong>Tipos:</strong> Texto · Texto largo · Fecha · Número · Monto · Lista (desplegable) · Casilla (Sí/No).</p>
+      <div class="legend">
+        <span><span class="pill ob">Ob.</span> Obligatorio</span>
+        <span><span class="pill op">Op.</span> Opcional</span>
+        <span><span class="pill cond">Ob.*</span> Condicional (depende de otra elección)</span>
+      </div>
+
+      <h3>3.1 · Apertura — Orden de Trabajo (SIGEM)</h3>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Campo</th><th>Tipo</th><th>Ob./Op.</th><th>Notas</th></tr></thead>
+          <tbody>
+            <tr><td class="field">Fecha de la OT</td><td><span class="pill type">Fecha</span></td><td><span class="pill ob">Ob.</span></td><td></td></tr>
+            <tr><td class="field">Folio de solicitud SIGEM</td><td><span class="pill type">Texto</span></td><td><span class="pill ob">Ob.</span></td><td>Raíz del expediente</td></tr>
+            <tr><td class="field">Técnico asignado</td><td><span class="pill type">Lista</span></td><td><span class="pill ob">Ob.</span></td><td>10 ingenieros + Personal Externo</td></tr>
+            <tr><td class="field">Requerimiento</td><td><span class="pill type">Texto largo</span></td><td><span class="pill ob">Ob.</span></td><td>Falla reportada</td></tr>
+            <tr><td class="field">Equipo</td><td><span class="pill type">Texto</span></td><td><span class="pill ob">Ob.</span></td><td>Descripción</td></tr>
+            <tr><td class="field">N° de Inventario</td><td><span class="pill type">Texto</span></td><td><span class="pill ob">Ob.</span></td><td>Conserva ceros a la izquierda</td></tr>
+            <tr><td class="field">N° de Serie</td><td><span class="pill type">Texto</span></td><td><span class="pill ob">Ob.</span></td><td>Conserva ceros a la izquierda</td></tr>
+            <tr><td class="field">Estado inicial del equipo</td><td><span class="pill type">Lista</span></td><td><span class="pill ob">Ob.</span></td><td>Operativo / No Operativo</td></tr>
+            <tr><td class="field">Servicio clínico de origen</td><td><span class="pill type">Lista</span></td><td><span class="pill ob">Ob.</span></td><td></td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>3.2 · Reparación en terreno (cierre directo)</h3>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Campo</th><th>Tipo</th><th>Ob./Op.</th></tr></thead>
+          <tbody>
+            <tr><td class="field">Fecha de la reparación / cierre</td><td><span class="pill type">Fecha</span></td><td><span class="pill ob">Ob.</span></td></tr>
+            <tr><td class="field">Descripción de la tarea realizada</td><td><span class="pill type">Texto largo</span></td><td><span class="pill ob">Ob.</span></td></tr>
+            <tr><td class="field">Estado final del equipo (Operativo)</td><td><span class="pill type">Lista</span></td><td><span class="pill ob">Ob.</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>3.3 · Línea de compra (compartida)</h3>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Campo</th><th>Tipo</th><th>Ob./Op.</th><th>Notas</th></tr></thead>
+          <tbody>
+            <tr><td class="field">Fecha de solicitud de cotización</td><td><span class="pill type">Fecha</span></td><td><span class="pill ob">Ob.</span></td><td></td></tr>
+            <tr><td class="field">Proveedor cotizado</td><td><span class="pill type">Lista</span></td><td><span class="pill ob">Ob.</span></td><td>Catálogo de empresas</td></tr>
+            <tr><td class="field">N° de cotización</td><td><span class="pill type">Texto</span></td><td><span class="pill ob">Ob.</span></td><td></td></tr>
+            <tr><td class="field">Monto cotizado</td><td><span class="pill type">Monto</span></td><td><span class="pill op">Op.</span></td><td></td></tr>
+            <tr><td class="field">Tipo de compra</td><td><span class="pill type">Lista</span></td><td><span class="pill ob">Ob.</span></td><td>Trato Directo / Compra Ágil</td></tr>
+            <tr><td class="field">N° (folio) Informe Técnico</td><td><span class="pill type">Texto</span></td><td><span class="pill cond">Ob.*</span></td><td><span class="cond-note">*Solo Trato Directo</span></td></tr>
+            <tr><td class="field">Fecha del informe técnico</td><td><span class="pill type">Fecha</span></td><td><span class="pill cond">Ob.*</span></td><td><span class="cond-note">*Solo Trato Directo</span></td></tr>
+            <tr><td class="field">Responsable del informe</td><td><span class="pill type">Lista</span></td><td><span class="pill cond">Ob.*</span></td><td><span class="cond-note">*Solo Trato Directo</span></td></tr>
+            <tr><td class="field">N° de OC</td><td><span class="pill type">Texto</span></td><td><span class="pill ob">Ob.</span></td><td>Emite Finanzas</td></tr>
+            <tr><td class="field">Fecha de emisión OC</td><td><span class="pill type">Fecha</span></td><td><span class="pill ob">Ob.</span></td><td></td></tr>
+            <tr><td class="field">Descripción de la OC</td><td><span class="pill type">Texto largo</span></td><td><span class="pill op">Op.</span></td><td></td></tr>
+            <tr><td class="field">Fecha de envío al proveedor</td><td><span class="pill type">Fecha</span></td><td><span class="pill ob">Ob.</span></td><td>Envía el responsable interno</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>3.4 · Ruta A — Repuestos</h3>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Campo</th><th>Tipo</th><th>Ob./Op.</th></tr></thead>
+          <tbody>
+            <tr><td class="field">Fecha de la reparación</td><td><span class="pill type">Fecha</span></td><td><span class="pill ob">Ob.</span></td></tr>
+            <tr><td class="field">Descripción de la tarea realizada</td><td><span class="pill type">Texto largo</span></td><td><span class="pill ob">Ob.</span></td></tr>
+            <tr><td class="field">Estado final del equipo (Operativo)</td><td><span class="pill type">Lista</span></td><td><span class="pill ob">Ob.</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>3.5 · Ruta B — Visita técnica</h3>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Campo</th><th>Tipo</th><th>Ob./Op.</th><th>Notas</th></tr></thead>
+          <tbody>
+            <tr><td class="field">Fecha coordinada de la visita</td><td><span class="pill type">Fecha</span></td><td><span class="pill ob">Ob.</span></td><td></td></tr>
+            <tr><td class="field">Proveedor / empresa</td><td><span class="pill type">Lista</span></td><td><span class="pill ob">Ob.</span></td><td></td></tr>
+            <tr><td class="field">Nombre del ingeniero externo</td><td><span class="pill type">Texto</span></td><td><span class="pill op">Op.</span></td><td></td></tr>
+            <tr><td class="field">N° del Reporte de Servicio</td><td><span class="pill type">Texto</span></td><td><span class="pill ob">Ob.</span></td><td>Se entrega siempre</td></tr>
+            <tr><td class="field">Fecha del reporte</td><td><span class="pill type">Fecha</span></td><td><span class="pill ob">Ob.</span></td><td></td></tr>
+            <tr><td class="field">Archivado en carpeta física</td><td><span class="pill type">Casilla</span></td><td><span class="pill ob">Ob.</span></td><td>Responsable: Cristián Beltrán</td></tr>
+            <tr><td class="field">¿Reparó?</td><td><span class="pill type">Lista</span></td><td><span class="pill ob">Ob.</span></td><td>Sí / No (necesita repuestos)</td></tr>
+            <tr><td class="field">Descripción de la tarea</td><td><span class="pill type">Texto largo</span></td><td><span class="pill cond">Ob.*</span></td><td><span class="cond-note">*Solo si reparó</span></td></tr>
+            <tr><td class="field">Estado final del equipo</td><td><span class="pill type">Lista</span></td><td><span class="pill cond">Ob.*</span></td><td><span class="cond-note">*Solo si reparó · Operativo</span></td></tr>
+            <tr><td class="field">Fecha de cierre</td><td><span class="pill type">Fecha</span></td><td><span class="pill cond">Ob.*</span></td><td><span class="cond-note">*Solo si reparó</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>3.6 · Ruta C — Envío a servicio técnico</h3>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Campo</th><th>Tipo</th><th>Ob./Op.</th><th>Notas</th></tr></thead>
+          <tbody>
+            <tr><td class="field">N° (folio) de la hoja de envío</td><td><span class="pill type">Texto</span></td><td><span class="pill ob">Ob.</span></td><td></td></tr>
+            <tr><td class="field">Folio de la Orden de Trabajo</td><td><span class="pill type">Texto</span></td><td><span class="pill ob">Ob.</span></td><td>Vincula al expediente</td></tr>
+            <tr><td class="field">Responsable que envía</td><td><span class="pill type">Lista</span></td><td><span class="pill ob">Ob.</span></td><td>Normalmente el asignado</td></tr>
+            <tr><td class="field">Fecha de envío</td><td><span class="pill type">Fecha</span></td><td><span class="pill ob">Ob.</span></td><td>Estado → «Servicio Técnico»</td></tr>
+            <tr><td class="field">Empresa / servicio técnico destino</td><td><span class="pill type">Lista</span></td><td><span class="pill ob">Ob.</span></td><td></td></tr>
+            <tr><td class="field">N° del Reporte de Servicio</td><td><span class="pill type">Texto</span></td><td><span class="pill ob">Ob.</span></td><td>Se entrega siempre</td></tr>
+            <tr><td class="field">Fecha del reporte</td><td><span class="pill type">Fecha</span></td><td><span class="pill ob">Ob.</span></td><td></td></tr>
+            <tr><td class="field">Archivado en carpeta física</td><td><span class="pill type">Casilla</span></td><td><span class="pill ob">Ob.</span></td><td>Cristián Beltrán</td></tr>
+            <tr><td class="field">Fecha de retorno</td><td><span class="pill type">Fecha</span></td><td><span class="pill ob">Ob.</span></td><td></td></tr>
+            <tr><td class="field">Folio de la guía de despacho</td><td><span class="pill type">Texto</span></td><td><span class="pill ob">Ob.</span></td><td></td></tr>
+            <tr><td class="field">Estado del equipo al retorno</td><td><span class="pill type">Lista</span></td><td><span class="pill ob">Ob.</span></td><td>Operativo / No Operativo</td></tr>
+            <tr><td class="field">Decisión de reevaluación</td><td><span class="pill type">Lista</span></td><td><span class="pill cond">Ob.*</span></td><td><span class="cond-note">*Solo si No Operativo</span> · Repuestos / Nueva visita / Reenvío / Baja</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>3.7 · Cierre del expediente y baja</h3>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Campo</th><th>Tipo</th><th>Ob./Op.</th><th>Notas</th></tr></thead>
+          <tbody>
+            <tr><td class="field">Fecha de cierre de la OT en SIGEM</td><td><span class="pill type">Fecha</span></td><td><span class="pill ob">Ob.</span></td><td>Todas las rutas exitosas</td></tr>
+            <tr><td class="field">Folio del documento de baja</td><td><span class="pill type">Texto</span></td><td><span class="pill cond">Ob.*</span></td><td><span class="cond-note">*Solo si baja</span></td></tr>
+            <tr><td class="field">Responsable interno (baja)</td><td><span class="pill type">Lista</span></td><td><span class="pill cond">Ob.*</span></td><td><span class="cond-note">*Solo si baja</span></td></tr>
+            <tr><td class="field">Fecha de la baja</td><td><span class="pill type">Fecha</span></td><td><span class="pill cond">Ob.*</span></td><td><span class="cond-note">*Solo si baja</span></td></tr>
+            <tr><td class="field">Motivo de la baja</td><td><span class="pill type">Texto largo</span></td><td><span class="pill cond">Ob.*</span></td><td><span class="cond-note">*Solo si baja</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ===== 4. MAPEO ===== -->
+    <section class="card" id="s4">
+      <h2 class="section-title"><span class="sn">4</span> Mapeo App ↔ Carta (Excel)</h2>
+
+      <div class="callout">
+        <span class="tag">Principio</span>
+        <p>La carta solo guarda <strong>resultados</strong> (códigos por mes); la app guarda <strong>todo el detalle</strong>. Nada es oficial hasta que está escrito en la carta y esta se recarga (Borrador → Oficial).</p>
+      </div>
+
+      <p>El expediente correctivo vive <strong>100% en la App</strong>. La carta se toca solo en estos cruces:</p>
+
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Situación del correctivo</th><th>Condición</th><th>Código en la carta</th><th>Sobre qué</th></tr></thead>
+          <tbody>
+            <tr><td class="field">Equipo en servicio técnico</td><td>Tenía MP programada (X) ese mes</td><td><code class="inline">C2</code></td><td>Resultado del mes de la MP</td></tr>
+            <tr><td class="field">Equipo no operativo esperando repuestos</td><td>Tenía MP programada (X) ese mes</td><td><code class="inline">C3</code></td><td>Resultado del mes de la MP</td></tr>
+            <tr><td class="field">Equipo dado de baja</td><td>—</td><td><code class="inline">Baja</code></td><td>Resultado del mes</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="callout warn">
+        <span class="tag">Importante</span>
+        <p><code class="inline">C2</code>/<code class="inline">C3</code> <strong>no son automáticos del correctivo</strong>: solo aplican si ese mes el equipo tenía una preventiva programada (X) que no pudo ejecutarse por la falla. El correctivo es la <em>causa</em>; lo que se oficializa en la carta es el resultado de la preventiva reprogramada. La lógica Borrador → Oficial solo vive en estos tres puntos.</p>
+      </div>
+
+      <div class="callout">
+        <span class="tag">Sugerencia de app</span>
+        <p>Detectar y proponer el cruce automáticamente («equipo en servicio técnico + MP programada en mayo → corresponde C2»), igual que ya se hace con las reprogramaciones de preventivas.</p>
+      </div>
+    </section>
+
+    <!-- ===== 5. CAMPOS HEREDABLES ===== -->
+    <section class="card" id="s5">
+      <h2 class="section-title"><span class="sn">5</span> Campos heredables</h2>
+      <p class="meta-line">La OT es la raíz del expediente.</p>
+
+      <pre class="code tree">OT (folio SIGEM)  ← raíz
+ ├── Identidad del equipo (Equipo, N° Inventario, N° Serie, Servicio)
+ ├── Reparación en terreno
+ ├── Línea de compra (Cotización → Informe Técnico → OC)
+ ├── Ruta A: Repuestos
+ ├── Ruta B: Visita técnica → Reporte de Servicio
+ ├── Ruta C: Hoja de Envío → Reporte de Servicio → Retorno (guía despacho)
+ └── Cierre / Baja</pre>
+
+      <h4>A · Núcleo heredable</h4>
+      <p>Se fija al abrir la OT, viaja a todas las etapas, solo lectura salvo el responsable: <strong>Folio SIGEM, Equipo, N° Inventario, N° Serie, Servicio clínico, Técnico asignado.</strong></p>
+
+      <h4>B · Estado del equipo</h4>
+      <p>Se hereda como «último estado conocido» y cada etapa lo actualiza (Ruta C lo lleva a «Servicio Técnico»; retornos y cierres lo devuelven a Operativo). Alimenta el tablero de operatividad.</p>
+
+      <h4>C · Folios que genera el expediente</h4>
+      <p>Cada uno queda disponible para los pasos siguientes:<br>
+      N° cotización → N° informe técnico → N° OC → N° hoja de envío → N° reporte de servicio → folio guía de despacho → folio documento de baja.<br>
+      <em>Ej.:</em> el retorno precarga la empresa y el N° de su hoja de envío.</p>
+
+      <h4>D · Catálogos compartidos</h4>
+      <p>Listas únicas y editables: <strong>Ingenieros</strong> (10 + Personal Externo), <strong>Empresas/proveedores</strong>, <strong>Servicios clínicos.</strong></p>
+    </section>
+
+    <!-- ===== 6. NAVEGACIÓN ===== -->
+    <section class="card" id="s6">
+      <h2 class="section-title"><span class="sn">6</span> Navegación entre pantallas</h2>
+      <p><strong>Modelo:</strong> expediente central con menú de acciones (el usuario elige según el momento; el siguiente paso lógico se sugiere como botón, estilo «registro en un clic»).</p>
+
+      <pre class="code tree">Ficha del equipo
+   └── Expediente de la OT  (centro · datos heredados · menú de acciones)
+         ├── Reparar en terreno      → tarea · estado · cierra
+         ├── Línea de compra         → cotización → OC   [si Trato Directo: Informe Técnico]
+         ├── Repuestos               → repara · cierra
+         ├── Visita técnica          → reporte · ¿reparó?   [si no: cotiza repuesto → vuelve]
+         ├── Servicio técnico        → hoja de envío
+         ├── Retorno                 → guía · ¿operativo?   [si no: reevaluar ruta]
+         ├── Cerrar OT               → fecha de cierre SIGEM
+         └── Dar de baja             → documento de baja</pre>
+
+      <h4>Subformularios condicionales <span style="font-weight:500;color:var(--muted);font-size:.9rem">(se despliegan dentro de otro, no en el menú)</span></h4>
+      <ul class="clean">
+        <li>En <strong>Línea de compra</strong>: si Trato Directo → Informe Técnico.</li>
+        <li>En <strong>Visita técnica</strong>: si no reparó → cotiza repuesto.</li>
+        <li>En <strong>Retorno</strong>: si no operativo → reevaluar ruta.</li>
+        <li>En <strong>Visita y Servicio técnico</strong>: Reporte de Servicio → archivo en carpeta física (siempre).</li>
+      </ul>
+    </section>
+
+    <!-- ===== 7. RESPONSABLES ===== -->
+    <section class="card" id="s7">
+      <h2 class="section-title"><span class="sn">7</span> Responsables</h2>
+      <p class="meta-line">Para swimlanes / control de acceso.</p>
+
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Rol</th><th>Responsabilidades</th></tr></thead>
+          <tbody>
+            <tr><td class="field">Servicio clínico</td><td>Genera la OT en SIGEM</td></tr>
+            <tr><td class="field">Jefe de Equipamiento Clínico</td><td>Asigna la OT</td></tr>
+            <tr><td class="field">Ingeniero interno asignado</td><td>Repara en terreno, cotiza, genera informe técnico, envía OC al proveedor, coordina visitas, escribe tarea en SIGEM y cierra</td></tr>
+            <tr><td class="field">Leslie</td><td>Tramita la Orden de Compra</td></tr>
+            <tr><td class="field">Finanzas</td><td>Emite la Orden de Compra (registra N°)</td></tr>
+            <tr><td class="field">Ingeniero externo / proveedor</td><td>Realiza visita o servicio técnico; entrega Reporte de Servicio</td></tr>
+            <tr><td class="field">Cristián Beltrán</td><td>Archiva el Reporte de Servicio en la carpeta física del equipo</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<footer>
+  <div class="rule"></div>
+  <p>Documento base para construir el módulo de correctivos en el <strong>Sistema de Gestión MP 2026</strong>. Se actualiza ante cada ajuste del proceso.</p>
+  <p>Sistema de Gestión MP 2026 — HHHA · Equipamiento Clínico</p>
+</footer>
+
+<!-- Mermaid (render del diagrama) -->
+<script type="module">
+  try {
+    const mermaid = (await import('https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.esm.min.mjs')).default;
+    mermaid.initialize({
+      startOnLoad: true,
+      theme: 'base',
+      themeVariables: {
+        primaryColor: '#e0f2fe',
+        primaryTextColor: '#0f172a',
+        primaryBorderColor: '#0e7490',
+        lineColor: '#64748b',
+        secondaryColor: '#f1f5f9',
+        tertiaryColor: '#ffffff',
+        fontFamily: 'inherit'
+      }
+    });
+  } catch (e) {
+    console.warn('No se pudo cargar Mermaid (sin conexión).', e);
+  }
+</script>
+
+<!-- Scroll-spy del índice -->
+<script>
+  const links = [...document.querySelectorAll('nav.toc a')];
+  const map = new Map(links.map(a => [a.getAttribute('href').slice(1), a]));
+  const obs = new IntersectionObserver((entries) => {
+    entries.forEach(en => {
+      if (en.isIntersecting) {
+        links.forEach(l => l.classList.remove('active'));
+        const a = map.get(en.target.id);
+        if (a) a.classList.add('active');
+      }
+    });
+  }, { rootMargin: '-20% 0px -70% 0px', threshold: 0 });
+  document.querySelectorAll('section.card[id]').forEach(s => obs.observe(s));
+</script>
+
+</body>
+</html>
